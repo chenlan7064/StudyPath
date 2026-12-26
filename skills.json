@@ -1,0 +1,134 @@
+{
+  "python": {
+    "title": "Python 基础",
+    "requires": [],
+    "check": "读一份 JSON，用字典和列表查询数据，区分不存在和空列表。"
+  },
+  "env": {
+    "title": "Python 环境与版本管理",
+    "requires": [
+      "python"
+    ],
+    "check": "用 uv 重建同一环境，用 Git 找回一次改动前的代码。"
+  },
+  "test": {
+    "title": "自动化测试",
+    "requires": [
+      "python"
+    ],
+    "check": "写正常输入、空结果和非法输入的测试，故意改错一次再修复。"
+  },
+  "bfs": {
+    "title": "图遍历",
+    "requires": [
+      "python"
+    ],
+    "check": "用队列求全部先修项，解释两条路线为何只保留一条；另外识别循环依赖。"
+  },
+  "sql": {
+    "title": "SQL 与数据建模",
+    "requires": [
+      "python"
+    ],
+    "check": "给节点和边定义主键与外键，用连接查直接依赖，保留孤立节点。"
+  },
+  "http": {
+    "title": "HTTP 服务",
+    "requires": [
+      "test"
+    ],
+    "check": "把命令行查询做成只读接口，区分空结果、未知条目和错误参数。"
+  },
+  "ops": {
+    "title": "Linux 与服务排错",
+    "requires": [
+      "http"
+    ],
+    "check": "在干净环境启动服务，按请求编号用日志定位一次超时。"
+  },
+  "tx": {
+    "title": "事务与并发",
+    "requires": [
+      "sql",
+      "http"
+    ],
+    "check": "复现两个客户端同时提交，通过唯一约束与事务避免重复写入。"
+  },
+  "metrics": {
+    "title": "评测与误差分析",
+    "requires": [
+      "python"
+    ],
+    "check": "区分训练、验证和测试，固定样本后报告命中、漏答和误答。"
+  },
+  "sparse": {
+    "title": "关键词检索",
+    "requires": [
+      "sql",
+      "metrics"
+    ],
+    "check": "在一批有来源的学习材料上比较字面匹配和 BM25，保留逐题排名。"
+  },
+  "dense": {
+    "title": "向量检索与排序",
+    "requires": [
+      "sparse"
+    ],
+    "check": "在相同题集比较向量检索、关键词检索与排名融合，找出一条退步。"
+  },
+  "rag": {
+    "title": "检索增强问答",
+    "requires": [
+      "dense",
+      "http"
+    ],
+    "check": "把选中的段落交给模型，分别检查找得对、答得对、引用能支撑。"
+  },
+  "tools": {
+    "title": "模型工具调用",
+    "requires": [
+      "http",
+      "metrics"
+    ],
+    "check": "模型只提议结构化参数，程序校验后执行，信息有歧义先追问。"
+  },
+  "agent": {
+    "title": "可追溯的学习问答",
+    "requires": [
+      "bfs",
+      "tools",
+      "rag",
+      "ops"
+    ],
+    "check": "明确区分查先修关系与查原文。用同一组问题比较固定路由与模型选工具。"
+  },
+  "java": {
+    "title": "Java 与 JVM",
+    "requires": [],
+    "check": "独立用集合实现一次查询，解释异常边界及并发共享的可变状态。"
+  },
+  "spring": {
+    "title": "Java 后端服务",
+    "requires": [
+      "java",
+      "tx",
+      "ops"
+    ],
+    "check": "用 Spring Boot、MyBatis、MySQL 实现同一接口，在并发测试里核对事务和锁。"
+  },
+  "mq": {
+    "title": "缓存与消息处理",
+    "requires": [
+      "spring"
+    ],
+    "check": "有测量依据时再引入 Redis 或消息队列，验证失效、重复投递和恢复。"
+  },
+  "gnn": {
+    "title": "图上消息传递",
+    "requires": [
+      "python",
+      "metrics"
+    ],
+    "check": "用四节点邻接表算两轮均值，解释自环和同步更新的影响。"
+  }
+}
