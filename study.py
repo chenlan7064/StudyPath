@@ -53,14 +53,35 @@ def build_plan(topics, targets):
         raise ValueError(f"前置项形成循环，无法安排顺序。{loop}") from error
 
 
-def format_plan(topics, plan):
-    lines = [f"建议学习顺序（含目标共 {len(plan)} 项）", "箭头从目标指向前置知识。"]
-    for number, (key, reasons) in enumerate(plan.items(), 1):
+def format_plan(topics, plan, done=()):
+    """Exclude only explicit marks, after validating and ordering the full graph."""
+    marked = dict.fromkeys(done)
+    for key in marked:
+        if key not in topics:
+            raise ValueError(f"未收录的已学编号 {key}，请核对后重试。")
+
+    pending = [key for key in plan if key not in marked]
+    if marked:
+        lines = [f"本次计划共 {len(plan)} 项，待核对 {len(pending)} 项。"]
+        skipped = [key for key in marked if key in plan]
+        unrelated = [key for key in marked if key not in plan]
+        if skipped:
+            lines.append("已学 " + "、".join(skipped) + "。只跳过标记项，不推断前置知识。")
+        if unrelated:
+            lines.append("不在本次计划中，已忽略 " + "、".join(unrelated) + "。")
+        if not pending:
+            return "\n".join(lines)
+    else:
+        lines = [f"建议学习顺序（含目标共 {len(plan)} 项）"]
+    lines.append("箭头从目标指向前置知识。")
+    for number, key in enumerate(pending, 1):
+        reasons = plan[key]
         label = "  [目标]" if key in reasons else ""
         lines.append(f"{number:2}. {key}  {topics[key]['title']}{label}")
         for path in reasons.values():
             if len(path) > 1:
-                lines.append("    " + " → ".join(path))
+                route = [f"{node}(已学)" if node in marked else node for node in path]
+                lines.append("    " + " → ".join(route))
     return "\n".join(lines)
 
 
@@ -69,14 +90,19 @@ def main():
     group = parser.add_mutually_exclusive_group()
     group.add_argument("key", nargs="?", metavar="编号", help="查询一个主题的直接前置项和练习目标")
     group.add_argument("--plan", nargs="+", metavar="编号", help="查询完整学习顺序，例如 --plan rag tools")
+    parser.add_argument("--done", nargs="+", action="extend", default=[], metavar="编号",
+                        help="本次计划中跳过的已学项，可指定多个，不保存记录")
     args = parser.parse_args()
+    if args.done and not args.plan:
+        parser.error("--done 需配合 --plan 使用。")
     topics = json.loads(Path(__file__).with_name("skills.json").read_text("utf8"))
     if args.plan:
         try:
             plan = build_plan(topics, args.plan)
+            text = format_plan(topics, plan, args.done)
         except ValueError as error:
             parser.error(str(error))
-        print(format_plan(topics, plan))
+        print(text)
     elif args.key is not None:
         print(describe(topics, args.key))
         return 0 if args.key in topics else 1
