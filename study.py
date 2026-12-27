@@ -13,6 +13,8 @@ def describe(topics, key):
     topic = topics[key]
     lines = [topic["title"], "建议先学"]
     for ref in topic["requires"]:
+        if ref not in topics:
+            raise ValueError(f"skills.json · {key}.requires 未收录 {ref}")
         lines.append(f"  {ref}  {topics[ref]['title']}")
     if not topic["requires"]:
         lines.append("  可以从这里开始")
@@ -104,7 +106,10 @@ def main():
             parser.error(str(error))
         print(text)
     elif args.key is not None:
-        print(describe(topics, args.key))
+        try:
+            print(describe(topics, args.key))
+        except ValueError as error:
+            parser.error(str(error))
         return 0 if args.key in topics else 1
     else:
         for key, item in topics.items():

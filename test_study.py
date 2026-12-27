@@ -23,6 +23,19 @@ class LookupTests(unittest.TestCase):
         self.assertIn("关键词检索", result)
         self.assertNotIn("SQL 与数据建模", result)
 
+    def test_incomplete_topic_is_not_an_unknown_query(self):
+        damaged = dict(self.topics)
+        damaged["gnn"] = dict(damaged["gnn"], requires=["python", "metrcs"])
+        with self.assertRaisesRegex(ValueError, r"gnn\.requires.*metrcs"):
+            describe(damaged, "gnn")
+        self.assertIn("未收录 metrcs", describe(damaged, "metrcs"))
+        self.assertIn("可以从这里开始", describe(damaged, "python"))
+
+    def test_direct_lookup_stops_after_one_edge(self):
+        damaged = dict(self.topics)
+        damaged["metrics"] = dict(damaged["metrics"], requires=["pythno"])
+        self.assertEqual(describe(self.topics, "gnn"), describe(damaged, "gnn"))
+
     def test_dependencies_exist(self):
         for key, topic in self.topics.items():
             with self.subTest(key=key):
