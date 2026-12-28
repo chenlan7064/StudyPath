@@ -60,7 +60,7 @@ def format_plan(topics, plan, done=()):
     marked = dict.fromkeys(done)
     for key in marked:
         if key not in topics:
-            raise ValueError(f"未收录的已学编号 {key}，请核对后重试。")
+            raise ValueError(f"未收录的已学编号 {key}，请运行 python study.py 查看编号。")
 
     pending = [key for key in plan if key not in marked]
     if marked:
@@ -84,6 +84,10 @@ def format_plan(topics, plan, done=()):
             if len(path) > 1:
                 route = [f"{node}(已学)" if node in marked else node for node in path]
                 lines.append("    " + " → ".join(route))
+    if pending:
+        first = pending[0]
+        if topics[first].get("check"):
+            lines.append(f"先练 {first}　{topics[first]['check']}")
     return "\n".join(lines)
 
 
