@@ -1,14 +1,12 @@
-import json
-from pathlib import Path
 import unittest
 
-from study import describe
+from study import describe, load_topics
 
 
 class LookupTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.topics = json.loads(Path(__file__).with_name('skills.json').read_text('utf8'))
+        cls.topics = load_topics()
 
     def test_first_step(self):
         self.assertIn("可以从这里开始", describe(self.topics, "python"))

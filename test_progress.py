@@ -1,14 +1,12 @@
-import json
-from pathlib import Path
 import unittest
 
-from study import build_plan, format_plan
+from study import build_plan, format_plan, load_topics
 
 
 class PriorLearningTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.topics = json.loads(Path(__file__).with_name("skills.json").read_text("utf8"))
+        cls.topics = load_topics()
 
     def render(self, goals, done):
         return format_plan(self.topics, build_plan(self.topics, goals), done)

@@ -1,14 +1,12 @@
-import json
-from pathlib import Path
 import unittest
 
-from study import build_plan
+from study import build_plan, load_topics
 
 
 class PlanTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.topics = json.loads(Path(__file__).with_name("skills.json").read_text("utf8"))
+        cls.topics = load_topics()
 
     def test_shared_prerequisites_keep_both_reasons(self):
         plan = build_plan(self.topics, ["rag", "tools"])

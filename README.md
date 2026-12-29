@@ -39,6 +39,24 @@ python study.py --plan rag tools --done python http
 
 程序先检查所有依赖并排好顺序，再隐藏标记项。即使标记了目标本身，它的其他前置项仍会列出。也可以标记全部相关主题，此时显示待核对 0 项。重复标记只算一次，目录中存在但与计划无关的编号会提示忽略，拼错编号会停止。标记仅本次有效，重新执行时省略 `--done` 即可查看完整计划。
 
+## 在课表里加一门练习
+
+先在副本里运行 `python study.py --plan tx --done python test http`。事务与并发（`tx`）还需要 SQL，所以程序建议先练 `sql`。
+
+在 `skills.json` 最外层的右花括号前加一个逗号，再插入下面这条记录。保留原来的 `tx`。每门课都要有标题 `title` 和先修编号列表 `requires`，无先修时填 `[]`。
+
+```text
+"retry": {
+  "title": "表单重发",
+  "requires": ["tx", "ops"],
+  "check": "重发同一次提交只写一条，重新打开表单还能另存。"
+}
+```
+
+保存为 UTF-8（可带 BOM）。运行 `python study.py --plan retry --done python sql test http`，先练事务和服务排错，最后练表单重发。
+
+如果复制旧记录时忘了把编号 `tx` 改成 `retry`，后面的同名记录可能覆盖原来的先修项。程序在读取整份文件时检查重复编号和同一条记录里的重复字段，遇到重复会指出键名，返回 2。改正后重新运行第一条命令，确认 SQL 仍在计划中。漏填练习说明时，直接查询或轮到该主题时会提示补充 `check`。
+
 ## 查路径和排顺序
 
 试一下 `python study.py --plan gnn`。图上消息传递 `gnn` 依赖 Python 和评测，评测本身也依赖 Python。直接倒转广度优先搜索取出的 `gnn, python, metrics`，会让评测跑到 Python 前面。

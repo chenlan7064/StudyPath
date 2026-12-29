@@ -7,6 +7,39 @@ import sys
 from pathlib import Path
 
 
+def unique_fields(pairs):
+    """Reject ambiguous JSON before converting each object into a dictionary."""
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"编号或字段 {key!r} 重复。请给新主题换一个编号，或合并重复字段。")
+        result[key] = value
+    return result
+
+
+def load_topics():
+    source = Path(__file__).with_name("skills.json")
+    topics = json.loads(source.read_text("utf-8-sig"), object_pairs_hook=unique_fields)
+    if not isinstance(topics, dict) or not topics:
+        raise ValueError("最外层应是至少包含一个主题的对象。")
+    for key, item in topics.items():
+        if not key.strip() or not isinstance(item, dict):
+            raise ValueError(f"请填写主题编号，并把 {key!r} 的内容写成对象。")
+        title = item.get("title")
+        if not isinstance(title, str) or not title.strip():
+            raise ValueError(f"{key}.title 需要非空文字。")
+        refs = item.get("requires")
+        if not isinstance(refs, list) or not all(isinstance(r, str) and r.strip() for r in refs):
+            raise ValueError(f"{key}.requires 应为编号列表，没有先修项时填 []。")
+        if "check" in item and not isinstance(item["check"], str):
+            raise ValueError(f"{key}.check 应为文字。")
+    return topics
+
+
+def exercise(topics, key):
+    return topics[key].get("check", "").strip() or f"请在 skills.json 的 {key}.check 中补充练习目标。"
+
+
 def describe(topics, key):
     if key not in topics:
         return f"未收录 {key}，请运行 python study.py 查看编号。"
@@ -19,7 +52,7 @@ def describe(topics, key):
     if not topic["requires"]:
         lines.append("  可以从这里开始")
     lines.append("练习目标")
-    lines.append("  " + topic["check"])
+    lines.append("  " + exercise(topics, key))
     return "\n".join(lines)
 
 
@@ -86,8 +119,7 @@ def format_plan(topics, plan, done=()):
                 lines.append("    " + " → ".join(route))
     if pending:
         first = pending[0]
-        if topics[first].get("check"):
-            lines.append(f"先练 {first}　{topics[first]['check']}")
+        lines.append(f"先练 {first}　{exercise(topics, first)}")
     return "\n".join(lines)
 
 
@@ -101,7 +133,10 @@ def main():
     args = parser.parse_args()
     if args.done and not args.plan:
         parser.error("--done 需配合 --plan 使用。")
-    topics = json.loads(Path(__file__).with_name("skills.json").read_text("utf8"))
+    try:
+        topics = load_topics()
+    except (OSError, ValueError) as error:
+        parser.error(f"skills.json · {error}")
     if args.plan:
         try:
             plan = build_plan(topics, args.plan)
